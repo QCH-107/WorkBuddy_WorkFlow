@@ -1,0 +1,71 @@
+import FreeCAD as App
+import FreeCADGui as Gui
+import os
+import json
+import time
+import tempfile
+
+cfg_path = os.path.join(tempfile.gettempdir(), "freecad_preview_config.json")
+with open(cfg_path, encoding="utf-8") as f:
+    cfg = json.load(f)
+
+doc = App.openDocument(cfg["fcstd"])
+Gui.updateGui()
+
+hide_exact = set(cfg.get("hide_exact", []))
+hide_prefix = tuple(cfg.get("hide_prefix", []))
+colors = cfg.get("colors", [])
+for o in doc.Objects:
+    if o.TypeId.startswith("Part::"):
+        for prefix, rgb in colors:
+            if o.Name.startswith(prefix):
+                try:
+                    o.ViewObject.ShapeColor = tuple(rgb)
+                except Exception:
+                    pass
+                break
+        hidden = o.Name in hide_exact or (hide_prefix and o.Name.startswith(hide_prefix))
+        try:
+            o.ViewObject.Visibility = not hidden
+        except Exception:
+            pass
+Gui.updateGui()
+time.sleep(3)
+
+view = Gui.getDocument(doc.Name).activeView()
+
+
+def render(filename, setter, width, height):
+    setter()
+    Gui.SendMsgToActiveView("ViewFit")
+    Gui.updateGui()
+    time.sleep(1.2)
+    view.saveImage(os.path.join(cfg["outdir"], filename), width, height, "White")
+
+
+# Warm-up: first saveImage after visibility changes is often blank.
+view.viewRight()
+Gui.SendMsgToActiveView("ViewFit")
+Gui.updateGui()
+time.sleep(1.5)
+view.saveImage(os.path.join(tempfile.gettempdir(), "fc_preview_warmup.png"), 800, 500, "White")
+time.sleep(0.8)
+
+render(cfg.get("section_name", "剖面预览.png"), view.viewRight, 1600, 900)
+render(cfg.get("plan_name", "平面预览.png"), view.viewTop, 1400, 1400)
+render(cfg.get("iso_name", "轴测预览.png"), view.viewAxonometric, 1600, 1000)
+
+# Restore full visibility and save the document for the user.
+for o in doc.Objects:
+    if o.TypeId.startswith("Part::"):
+        try:
+            o.ViewObject.Visibility = True
+        except Exception:
+            pass
+view.viewAxonometric()
+Gui.SendMsgToActiveView("ViewFit")
+Gui.updateGui()
+doc.recompute()
+doc.save()
+print("PREVIEW_DONE")
+Gui.getMainWindow().close()

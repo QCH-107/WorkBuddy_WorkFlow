@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "freecad": {
+      "command": "<PATH_TO_UVX>",
+      "args": [
+        "freecad-mcp",
+        "--only-text-feedback",
+        "--freecadcmd",
+        "<PATH_TO_FREECADCMD>"
+      ],
+      "env": {
+        "UV_PYTHON": "<PATH_TO_PYTHON_312_OR_NEWER>"
+      }
+    }
+  }
+}
