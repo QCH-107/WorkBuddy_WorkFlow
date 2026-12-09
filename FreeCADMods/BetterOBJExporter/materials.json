@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "_readme": [
+    "betterOBJExporter 材质表。",
+    "materials: 颜色(RGB 0~1) -> 材质名/MTL 参数。导出时按对象的 ShapeColor 精确匹配(3 位小数)。",
+    "group_overrides: 按所属组覆盖材质名(颜色不变，只把材质槽拆开)。用于让楼梯、桁架等结构件不并入墙面材质。",
+    "本文件是默认表；你在界面里改过之后会写到 %APPDATA%/FreeCAD/v1-1/betterOBJExporter_materials.json，优先使用那份。"
+  ],
+  "materials": [
+    {
+      "rgb": [0.22, 0.31, 0.439],
+      "name": "Seat",
+      "cn": "观众座椅",
+      "ks": 0.05,
+      "ns": 8.0,
+      "illum": 2
+    },
+    {
+      "rgb": [0.678, 0.71, 0.741],
+      "name": "Envelope",
+      "cn": "围护墙/楼板/墙面找平",
+      "ks": 0.05,
+      "ns": 8.0,
+      "illum": 2
+    },
+    {
+      "rgb": [0.859, 0.722, 0.38],
+      "name": "AcousticPanel",
+      "cn": "声学隔音障板",
+      "ks": 0.08,
+      "ns": 12.0,
+      "illum": 2
+    },
+    {
+      "rgb": [0.871, 0.839, 0.769],
+      "name": "RakeDeck",
+      "cn": "看台踏板",
+      "ks": 0.05,
+      "ns": 8.0,
+      "illum": 2
+    },
+    {
+      "rgb": [0.58, 0.6, 0.6],
+      "name": "Column",
+      "cn": "结构柱",
+      "ks": 0.05,
+      "ns": 8.0,
+      "illum": 2
+    },
+    {
+      "rgb": [0.91, 0.91, 0.89],
+      "name": "InnerWall",
+      "cn": "内隔墙/喇叭形斜墙",
+      "ks": 0.05,
+      "ns": 8.0,
+      "illum": 2
+    },
+    {
+      "rgb": [0.922, 0.78, 0.42],
+      "name": "Stage",
+      "cn": "舞台台面",
+      "ks": 0.1,
+      "ns": 16.0,
+      "illum": 2
+    },
+    {
+      "rgb": [0.761, 0.769, 0.761],
+      "name": "Slab",
+      "cn": "观众厅楼板",
+      "ks": 0.05,
+      "ns": 8.0,
+      "illum": 2
+    },
+    {
+      "rgb": [0.525, 0.557, 0.588],
+      "name": "SlabL2",
+      "cn": "二层楼板",
+      "ks": 0.05,
+      "ns": 8.0,
+      "illum": 2
+    }
+  ],
+  "group_overrides": [
+    {
+      "group": "StairLanding",
+      "rgb": [0.871, 0.839, 0.769],
+      "name": "StairTread",
+      "cn": "楼梯踏板/踢面"
+    },
+    {
+      "group": "StairLanding",
+      "rgb": [0.678, 0.71, 0.741],
+      "name": "StairTruss",
+      "cn": "楼梯桁架/支柱"
+    },
+    {
+      "group": "Rake",
+      "rgb": [0.678, 0.71, 0.741],
+      "name": "RakeTruss",
+      "cn": "看台桁架/支柱",
+      "enabled": false
+    }
+  ]
+}

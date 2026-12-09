@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2e7cf"/>
+      <stop offset="1" stop-color="#d8c49a"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fb0bf"/>
+      <stop offset="1" stop-color="#71838f"/>
+    </linearGradient>
+  </defs>
+  <!-- 等轴测方块：顶面 -->
+  <polygon points="32,6 58,20 32,34 6,20" fill="url(#g1)" stroke="#6b5f47" stroke-width="1.4" stroke-linejoin="round"/>
+  <!-- 左面 -->
+  <polygon points="6,20 32,34 32,58 6,44" fill="url(#g2)" stroke="#4a5963" stroke-width="1.4" stroke-linejoin="round"/>
+  <!-- 右面 -->
+  <polygon points="58,20 32,34 32,58 58,44" fill="#8b9caa" stroke="#4a5963" stroke-width="1.4" stroke-linejoin="round"/>
+  <!-- 材质标记：三色小方块 -->
+  <rect x="11" y="26" width="7" height="7" fill="#e2a33c" stroke="#6b5f47" stroke-width="0.8"/>
+  <rect x="20" y="31" width="7" height="7" fill="#5aa0c8" stroke="#4a5963" stroke-width="0.8"/>
+  <rect x="37" y="38" width="8" height="8" fill="#c96a5a" stroke="#4a5963" stroke-width="0.8"/>
+  <!-- 面的网格线 -->
+  <line x1="32" y1="34" x2="32" y2="58" stroke="#3d4a52" stroke-width="1.2"/>
+</svg>

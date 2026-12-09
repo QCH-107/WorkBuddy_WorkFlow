@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
+  <name>betterOBJExporter</name>
+  <description>按颜色赋材质、逐个对象导出 OBJ + MTL 的增强导出器；在导出对话框的文件类型里紧跟在 OBJ 之后。</description>
+  <version>1.0.0</version>
+  <date>2026-12-09</date>
+  <maintainer email="none">Boss</maintainer>
+  <license file="LICENSE">LGPL-2.1-or-later</license>
+  <content>
+    <workbench>
+      <classname>BetterOBJExporterWorkbench</classname>
+      <tag>export</tag>
+    </workbench>
+  </content>
+</package>
