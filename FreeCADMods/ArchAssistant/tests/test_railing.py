@@ -130,8 +130,31 @@ def main():
         print("  [X] 横杆道数应为 3，实际 %d" % diag5["rails"])
         fails += 1
 
-    # ---- 6. 非法参数应抛错 ----
-    print("\n===== 6 非法参数 =====")
+    # ---- 6. 直线 + 圆弧 + 直线（验圆弧不被拉成弦） ----
+    e1 = Part.LineSegment(App.Vector(-1000, 0, 0), App.Vector(0, 0, 0)).toShape()
+    e2 = Part.Arc(App.Vector(0, 0, 0), App.Vector(800, 800, 0),
+                  App.Vector(1600, 0, 0)).toShape()
+    e3 = Part.LineSegment(App.Vector(1600, 0, 0), App.Vector(2600, 0, 0)).toShape()
+    g6 = doc.addObject("Part::Feature", "Guide_Arc")
+    g6.Shape = Part.Wire([e1, e2, e3])
+    objs6, diag6 = R.create_railing(doc, [g6], R.DEFAULT_SPEC, merge=True,
+                                    group_name="AA_Railings")
+    fails += check("6 直线 + 半圆弧 + 直线", objs6, diag6)
+    print("  扫掠 %d 段（应为 3 = 3 道 × 1 个弧），失败 %d 段"
+          % (diag6["swept"], diag6["sweep_fallback"]))
+    bb6 = diag6["bbox"]
+    # 弧顶 y=800，加半宽 40 → 若真的沿弧走，YMax 应接近 840；被拉成弦则只有 40
+    print("  包围盒 Y[%.0f, %.0f]（弧顶应接近 840，若≈40 说明圆弧被拉直）"
+          % (bb6[2], bb6[3]))
+    if bb6[3] < 700:
+        print("  [X] 圆弧被拉成弦")
+        fails += 1
+    if diag6["sweep_fallback"]:
+        print("  [X] 有 %d 段扫掠失败" % diag6["sweep_fallback"])
+        fails += 1
+
+    # ---- 7. 非法参数应抛错 ----
+    print("\n===== 7 非法参数 =====")
     for bad_spec, why in [
         ({"height": 0}, "总高 0"),
         ({"post_spacing": 10}, "间距过小"),

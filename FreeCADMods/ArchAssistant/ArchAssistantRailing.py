@@ -196,10 +196,20 @@ def _is_upright(edge, tol=1.0):
     return ((a.x - b.x) ** 2 + (a.y - b.y) ** 2) ** 0.5 < tol
 
 
+def _is_straight_edge(edge):
+    """是否直线边。曲线（圆弧/样条/椭圆）不能按「首末两点连弦」处理。"""
+    try:
+        return edge.Curve.TypeId in ("Part::GeomLine", "Part::GeomLineSegment")
+    except Exception:
+        return True
+
+
 def _is_step_pair(e0, e1, ratio=3.0):
     """判断相邻两条边是否构成一级台阶（「踏面 + 踢面」对，顺序不限）。
 
-    两个必要约束：
+    三个必要约束：
+      0. 两条都必须是**直线边**——圆弧的「首末点 z 相同」也会被判成水平，
+         若后面接一条竖直线就会被误合并成斜线，把弧拉直；
       1. 必须一平一竖；
       2. 水平边长度不能超过竖直边的 ratio 倍。
 
@@ -209,6 +219,8 @@ def _is_step_pair(e0, e1, ratio=3.0):
     比值远超 3，加上这条约束就能正确排除；而正常踏面 250~320 对
     踢面 150~180，比值都在 1.4~2.1，不会被误伤。
     """
+    if not (_is_straight_edge(e0) and _is_straight_edge(e1)):
+        return False
     l0, l1 = e0.Length, e1.Length
     if _is_flat(e0) and _is_upright(e1):
         return l0 <= ratio * l1
@@ -382,6 +394,51 @@ def _corner_block(point, w, h):
                         App.Vector(point.x - w / 2.0, point.y - w / 2.0, point.z - h / 2.0))
 
 
+def _sweep_edge_rail(edge, w, h, dz):
+    """沿**单条曲线边**扫掠矩形横杆（圆弧 / 样条不会被拉成弦）。
+
+    为什么只对曲线边扫掠、直线边仍走逐段梁：
+      · 曲线边如果用「首末两点连直梁」，圆弧直接退化成一根弦——与沿弧排布的
+        立柱、竖挺错位，就是最典型的错乱；
+      · 整条链一次性扫掠虽然更"正统"，但楼梯那种「水平 + 15° 斜」的尖角在
+        RightCorner 规则下容易自交或扭曲，直线段用逐段梁反而更可控。
+    所以按边分治：直线 = 梁，曲线 = 扫掠，接缝处由转角补块填。
+    """
+    try:
+        e = edge.copy()
+        e.translate(App.Vector(0, 0, dz))          # 抬到该道横杆的高度
+        path = Part.Wire([e])
+        p0 = e.valueAt(e.FirstParameter)
+        t0 = e.tangentAt(e.FirstParameter)
+        rot = frame_along(t0)                       # 局部 X = 切线，局部 Z ≈ 竖直
+        # 截面画在局部 YZ 平面（垂直于切线），宽 w 沿水平法向、高 h 沿竖直
+        prof = Part.makePolygon([
+            App.Vector(0, -w / 2.0, -h / 2.0),
+            App.Vector(0, w / 2.0, -h / 2.0),
+            App.Vector(0, w / 2.0, h / 2.0),
+            App.Vector(0, -w / 2.0, h / 2.0),
+            App.Vector(0, -w / 2.0, -h / 2.0),
+        ])
+        prof.Placement = App.Placement(p0, rot)
+        # 注意：makePipeShell 的 transition 是**整数**（0 默认 / 1 尖角 / 2 圆角），
+        # 不是 Part.TransitionRule 枚举——那一版根本没有这个类，写错会被 except
+        # 吞掉变成「静默扫掠失败」，圆弧悄悄退回直梁。
+        shell = None
+        for rule in (1, 0):
+            try:
+                shell = path.makePipeShell([prof], True, False, rule)
+                if shell is not None and not shell.isNull() and shell.isValid():
+                    break
+                shell = None
+            except Exception:
+                shell = None
+        if shell is None:
+            return None
+        return shell
+    except Exception:
+        return None
+
+
 def _post_box(point, size, height):
     """竖直立柱：从引导线点向上 height。"""
     return Part.makeBox(size, size, height,
@@ -431,6 +488,7 @@ def create_railing(doc, objects, spec=None, merge=True, group_name="AA_Railings"
         "mode": spec["slope_mode"], "stair_wires": 0, "max_rise": 0.0,
         "path_len": 0.0, "spacing_real": 0.0,
         "posts": 0, "balusters": 0, "rail_segments": 0, "volume": 0.0,
+        "swept": 0, "sweep_fallback": 0,
         "merged": bool(merge),
         "bbox": None,
     }
@@ -465,10 +523,20 @@ def create_railing(doc, objects, spec=None, merge=True, group_name="AA_Railings"
                 pts.append(App.Vector(end.x, end.y, end.z + dz))
                 n_seg = len(rail_chain)
                 for i in range(n_seg):
-                    # 中间转角两侧各外延半个截面；首尾端头不外延
-                    ext0 = 0.0 if (i == 0 and not closed) else w / 2.0
-                    ext1 = 0.0 if (i == n_seg - 1 and not closed) else w / 2.0
-                    seg = _rail_segment(pts[i], pts[i + 1], w, h, ext0, ext1)
+                    e = rail_chain[i]
+                    if _is_straight_edge(e):
+                        # 中间转角两侧各外延半个截面；首尾端头不外延
+                        ext0 = 0.0 if (i == 0 and not closed) else w / 2.0
+                        ext1 = 0.0 if (i == n_seg - 1 and not closed) else w / 2.0
+                        seg = _rail_segment(pts[i], pts[i + 1], w, h, ext0, ext1)
+                    else:
+                        # 曲线边：严格沿弧扫掠；失败才退回弦（宁可歪也不漏件）
+                        seg = _sweep_edge_rail(e, w, h, dz)
+                        if seg is None:
+                            seg = _rail_segment(pts[i], pts[i + 1], w, h, 0.0, 0.0)
+                            diag["sweep_fallback"] += 1
+                        else:
+                            diag["swept"] += 1
                     if seg is not None:
                         shapes.append(seg)
                         diag["rail_segments"] += 1
@@ -568,8 +636,12 @@ def describe(diag):
     real = diag.get("spacing_real") or 0.0
     gap_txt = "（实排 %.0f）" % real if real > 0 else ""
     bal_txt = " · 竖挺 %d 根" % diag["balusters"] if diag.get("balusters") else ""
-    return ("高 %.0f · 立柱 %d 根（截面 %.0f，间距 ≤%.0f%s）· 横杆 %d 道 / %d 段%s · "
+    arc_txt = " · 曲线扫掠 %d 段" % diag["swept"] if diag.get("swept") else ""
+    if diag.get("sweep_fallback"):
+        arc_txt += "（%d 段扫掠失败已退回直梁）" % diag["sweep_fallback"]
+    return ("高 %.0f · 立柱 %d 根（截面 %.0f，间距 ≤%.0f%s）· 横杆 %d 道 / %d 段%s%s · "
             "%s%s · 体积 %.3f m3 · %s" % (
                 diag["height"], diag["posts"], diag["post"], diag["spacing"], gap_txt,
-                diag["rails"], diag["rail_segments"], bal_txt, mode_txt, stair_txt,
+                diag["rails"], diag["rail_segments"], bal_txt, arc_txt,
+                mode_txt, stair_txt,
                 diag["volume"] / 1e9, bb_txt))
