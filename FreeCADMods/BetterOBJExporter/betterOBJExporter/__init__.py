@@ -3,10 +3,12 @@
 
 把「逐个模型带材质导出」的流程固化成一个可复用的导出器：
   1. 遍历文档（或选中对象），剔除无几何 / 草图 / 基准 / 聚合容器等非实体对象
-  2. 读取每个对象的 ShapeColor，按颜色归并成材质（颜色 -> 材质名，可在材质表里改）
-  3. 支持「按所属组覆盖材质名」：颜色不变，但材质槽独立（例如楼梯桁架不并入围护墙）
-  4. 每个对象单独 tessellate 成三角网，顶点按 3 位小数去重，索引全局连续
-  5. 输出标准 OBJ + MTL：mtllib / newmtl / Ka / Kd / Ks / Ns / d / illum / usemtl / o / f
+  2. 镜像件（Part::Mirroring）连带导出它的原始件——原始件常常不在任何组里，
+     只导镜像会丢掉原始那一半；并在报告里点名「未导出的原始件」
+  3. 读取每个对象的 ShapeColor，按颜色归并成材质（颜色 -> 材质名，可在材质表里改）
+  4. 支持「按所属组覆盖材质名」：颜色不变，但材质槽独立（例如楼梯桁架不并入围护墙）
+  5. 每个对象单独 tessellate 成三角网，顶点按 3 位小数去重，索引全局连续
+  6. 输出标准 OBJ + MTL：mtllib / newmtl / Ka / Kd / Ks / Ns / d / illum / usemtl / o / f
 
 FreeCAD 导出类型入口为 export(exportList, filename, colors=None)。
 """
@@ -50,6 +52,14 @@ SKIP_TYPES = {
 SKIP_NAME_PREFIX = ("BuildingPart", "Origin", "X_Axis", "Y_Axis", "Z_Axis", "XY_Plane",
                     "XZ_Plane", "YZ_Plane")
 
+# 派生类对象：Shape 只是「源对象」的镜像副本。
+# 关键点——源对象常常不进任何组（只被镜像引用），一旦「按组/按选择」导出，
+# 源件会被静默漏掉，导出的模型就只剩镜像那一半。值 = 指向源件的属性名。
+# 只登记「删掉源件就等于丢几何」的类型：阵列(Part::FeaturePython)的 Shape 自带副本，不能算。
+DERIVED_SOURCE_PROP = {
+    "Part::Mirroring": "Source",
+}
+
 DEFAULT_OPTIONS = {
     "deflection": 0.5,     # 线性细分精度 mm（越小越精细、文件越大）
     "scale": 1.0,          # 坐标缩放（0.001 = mm -> m）
@@ -57,6 +67,7 @@ DEFAULT_OPTIONS = {
     "dedupe": True,        # 顶点去重
     "precision": 3,        # 顶点去重的小数位
     "use_group_override": True,  # 启用按组覆盖材质名
+    "include_mirror_source": True,  # 导出镜像件时连带导出其原始件
     "sort": True,          # 按（组, 标签）排序输出，便于阅读
     "ask": True,           # 从界面导出时先弹选项面板
     "report": True,        # 导出后弹出统计
@@ -198,6 +209,27 @@ def _visible(obj):
         return True
 
 
+def exportable(obj):
+    """对象是不是「可导出的实体」。
+
+    过滤掉：草图/基准/PLANE/聚合容器（_skip）、没有 Shape、形体为空、
+    坐标异常（>1e6，多半是坏几何）、体积为 0（开口壳体/纯线框）。
+    collect() 与依赖审计共用这一套判定，避免两处标准不一致。
+    """
+    if _skip(obj):
+        return False
+    sh = getattr(obj, "Shape", None)
+    if sh is None or sh.isNull():
+        return False
+    try:
+        bb = sh.BoundBox
+        if abs(bb.XMin) > 1e6 or abs(bb.XMax) > 1e6:
+            return False
+        return sh.Volume > 0.0
+    except Exception:
+        return False
+
+
 def group_index(doc):
     """对象名 -> 所属组名列表（含嵌套的上级组）"""
     parents = {}
@@ -218,8 +250,12 @@ def group_index(doc):
     return parents
 
 
-def collect(doc, objects=None, options=None, colors=None):
-    """返回 [(obj, rgb, groups)]"""
+def collect(doc, objects=None, options=None, colors=None, info=None):
+    """返回 [(obj, rgb, groups)]
+
+    info（可选 dict）：回填 {"added": [连带加入的镜像原始件...]}，
+    供导出报告告诉用户「这次多带了哪些东西」。
+    """
     opts = dict(DEFAULT_OPTIONS)
     opts.update(options or {})
     if objects:
@@ -237,19 +273,7 @@ def collect(doc, objects=None, options=None, colors=None):
         if o.Name in seen:
             return
         seen.add(o.Name)
-        if _skip(o):
-            return
-        sh = getattr(o, "Shape", None)
-        if sh is None or sh.isNull():
-            return
-        try:
-            bb = sh.BoundBox
-            if abs(bb.XMin) > 1e6 or abs(bb.XMax) > 1e6:
-                return
-            vol = sh.Volume
-        except Exception:
-            return
-        if vol <= 0.0:
+        if not exportable(o):
             return
         if opts["visible_only"] and not _visible(o):
             return
@@ -267,12 +291,62 @@ def collect(doc, objects=None, options=None, colors=None):
 
     expand(roots)
 
+    # ---------- 镜像件连带原始件 ----------
+    # 场景：建模时把「檐沟排水」镜像到对面墙上，镜像件被拖进某个组，
+    # 原始件却留在组外。此时按组/按选择导出，拿到的只有镜像那一半。
+    # 这里顺着 Source 把原始件也拉进来——镜像件的 Shape 是副本，源件补上不会重复。
+    added = []
+    if opts.get("include_mirror_source", True):
+        def adopt_source(o, depth=0):
+            if depth > 8:
+                return
+            prop = DERIVED_SOURCE_PROP.get(o.TypeId)
+            if not prop:
+                return
+            src = getattr(o, prop, None)
+            if src is None or getattr(src, "Name", None) in seen:
+                return
+            if not exportable(src):
+                return
+            if opts["visible_only"] and not _visible(src):
+                return
+            push(src)
+            added.append(src)
+            adopt_source(src, depth + 1)
+
+        for entry in list(out):
+            adopt_source(entry[0])
+    if info is not None:
+        info["added"] = added
+
     if opts["sort"]:
         def key(entry):
             o, _c, gs = entry
             return (gs[0] if gs else "", o.Label or o.Name)
         out.sort(key=key)
     return out
+
+
+def audit_derived_sources(entries):
+    """找出「镜像件导出了、但它镜像的原始件没导出」的情况。
+
+    只在关掉 include_mirror_source 时才会真的丢几何，但无论开关如何都值得
+    报出来——否则用户只会看到 Blender 里少了半边，不知道是导出器干的。
+    返回 [(源件, [引用它的镜像件...])]，按标签排序。
+    """
+    have = {o.Name for o, _c, _g in entries}
+    miss = {}
+    for o, _c, _g in entries:
+        prop = DERIVED_SOURCE_PROP.get(o.TypeId)
+        if not prop:
+            continue
+        src = getattr(o, prop, None)
+        if src is None or getattr(src, "Name", None) in have:
+            continue
+        if not exportable(src):
+            continue
+        miss.setdefault(src, []).append(o)
+    return sorted(miss.items(), key=lambda kv: (kv[0].Label or kv[0].Name))
 
 
 # --------------------------------------------------------------------------
@@ -395,9 +469,12 @@ def export_obj(filename, options=None, objects=None, doc=None, colors=None, tabl
         raise RuntimeError("没有打开的文档")
     table = table or load_table()
 
-    entries = collect(doc, objects, opts, colors)
+    info = {}
+    entries = collect(doc, objects, opts, colors, info)
     if not entries:
         raise RuntimeError("没有可导出的几何对象")
+
+    missing = audit_derived_sources(entries)
 
     materials, assigned = resolve(entries, table, opts)
 
@@ -442,6 +519,12 @@ def export_obj(filename, options=None, objects=None, doc=None, colors=None, tabl
         w.write("# 由 FreeCAD %s + %s 导出\n" % (".".join(App.Version()[:3]), ADDON))
         w.write("# 单位: %s   Z 轴向上   对象 %d 个   材质 %d 种\n"
                 % (unit_note, len(entries), len(materials)))
+        if info.get("added"):
+            w.write("# 其中 %d 个镜像原始件由 include_mirror_source 连带导出\n"
+                    % len(info["added"]))
+        if missing:
+            w.write("# !! 警告: %d 个镜像原始件未导出（%s）\n"
+                    % (len(missing), ", ".join(s for s, _m in missing[:6])))
         w.write("# 时间: %s\n" % time.strftime("%Y-%m-%d %H:%M:%S"))
         w.write("mtllib %s\n" % os.path.basename(mtl_file))
 
@@ -513,6 +596,9 @@ def export_obj(filename, options=None, objects=None, doc=None, colors=None, tabl
         "faces": nf,
         "materials": stats,
         "skipped": skipped,
+        "added_sources": [o.Label or o.Name for o in info.get("added", [])],
+        "missing_sources": [(s.Label or s.Name, [m.Label or m.Name for m in ms])
+                            for s, ms in missing],
         "seconds": round(time.time() - t0, 2),
         "obj_mb": round(os.path.getsize(filename) / 1048576.0, 2),
         "mtl_kb": round(os.path.getsize(mtl_file) / 1024.0, 1),
@@ -529,6 +615,14 @@ def report(st):
                    % (st["objects"], st["vertices"], st["faces"], len(st["materials"])))
     for name, cn, no, gv, gf in st["materials"]:
         c.PrintMessage("  %-16s %-16s 对象 %-4d 顶点 %-8d 面 %d\n" % (name, cn or "", no, gv, gf))
+    added = st.get("added_sources") or []
+    if added:
+        c.PrintMessage("  连带导出镜像原始件 %d 个: %s\n"
+                       % (len(added), ", ".join(added[:10]) + ("..." if len(added) > 10 else "")))
+    missing = st.get("missing_sources") or []
+    if missing:
+        c.PrintWarning("  !! %d 个镜像原始件未导出，模型会缺这一半: %s\n"
+                       % (len(missing), ", ".join(s for s, _m in missing[:10])))
     if st["skipped"]:
         c.PrintWarning("  跳过 %d 个: %s\n" % (len(st["skipped"]), st["skipped"][:8]))
     c.PrintMessage("OBJ %.1f MB | MTL %.1f KB\n" % (st["obj_mb"], st["mtl_kb"]))

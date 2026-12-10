@@ -74,6 +74,13 @@ class OptionsDialog(QtWidgets.QDialog):
         self.chk_sort.setChecked(bool(self._opts["sort"]))
         form.addRow("", self.chk_sort)
 
+        self.chk_mirror = QtWidgets.QCheckBox("镜像件连带导出原始件")
+        self.chk_mirror.setChecked(bool(self._opts.get("include_mirror_source", True)))
+        self.chk_mirror.setToolTip(
+            "镜像件的形体是原始件的副本，原始件常常不在任何组里。\n"
+            "勾选后按组/按选择导出时会把原始件一并带上，避免只导出半边。")
+        form.addRow("", self.chk_mirror)
+
         lay.addLayout(form)
 
         line = QtWidgets.QFrame()
@@ -99,6 +106,7 @@ class OptionsDialog(QtWidgets.QDialog):
         o["visible_only"] = self.chk_vis.isChecked()
         o["dedupe"] = self.chk_dedupe.isChecked()
         o["use_group_override"] = self.chk_ovr.isChecked()
+        o["include_mirror_source"] = self.chk_mirror.isChecked()
         o["sort"] = self.chk_sort.isChecked()
         o["ask"] = not self.chk_ask.isChecked()
         o["report"] = True
@@ -126,6 +134,22 @@ class ResultDialog(QtWidgets.QDialog):
                len(st["materials"]), st["obj_mb"], st["mtl_kb"], st["obj"]))
         info.setWordWrap(True)
         lay.addWidget(info)
+
+        added = st.get("added_sources") or []
+        if added:
+            lb = QtWidgets.QLabel("连带导出镜像原始件 %d 个：%s"
+                                  % (len(added), "、".join(added)))
+            lb.setWordWrap(True)
+            lb.setStyleSheet("color:#1a5a8a;")
+            lay.addWidget(lb)
+
+        missing = st.get("missing_sources") or []
+        if missing:
+            lb = QtWidgets.QLabel("⚠ %d 个镜像原始件未导出，模型会缺这一半：%s"
+                                  % (len(missing), "、".join(s for s, _m in missing)))
+            lb.setWordWrap(True)
+            lb.setStyleSheet("color:#a33;")
+            lay.addWidget(lb)
 
         tb = QtWidgets.QTableWidget(len(st["materials"]), 5)
         tb.setHorizontalHeaderLabels(["材质名", "说明", "对象", "顶点", "面"])
