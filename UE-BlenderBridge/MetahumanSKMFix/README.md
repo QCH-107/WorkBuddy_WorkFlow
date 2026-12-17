@@ -11,7 +11,8 @@ MetahumanSKMFix/
 ├─ docs/
 │  ├─ 01_权重修复_腋下撕裂.md
 │  ├─ 02_骨架不兼容与未融合骨骼.md
-│  └─ 03_速查表_排错与操作.md
+│  ├─ 03_速查表_排错与操作.md
+│  └─ 04_删骨固化流程_SOP.md              # 固化流程 P-SKM-PURGE-EXTRA-BONES v1.0（含脚本全文快照）
 ├─ scripts/
 │  ├─ blender_fix_armpit_weights.py      # Blender 4.2 后台: 修复已缝合服装腋下权重撕裂
 │  ├─ blender_verify_weight_fix.py       # 修复前后结构/权重质量校验
@@ -40,8 +41,10 @@ MetahumanSKMFix/
 # 3) 无末端骨 FBX 导出
 "D:/blender/blender-4.2.22-windows-x64/blender.exe" -b --factory-startup \
   -P scripts/blender_export_fbx_no_leafbones.py -- fixed.blend out.fbx mesh=<网格对象名> arm=root
-# 4) UE 原地剔除多余骨骼：先在脚本顶部改 MESH_PATH，然后在 UE Output Log:
-#    py "<本目录>/scripts/ue_fix_unfused_bones.py"
+# 4) UE 原地剔除多余骨骼（固化流程 P-SKM-PURGE-EXTRA-BONES，SOP 见 docs/04）
+#    先改 scripts/ue_fix_unfused_bones.py 顶部 CONFIG（MESH_PATH / NODE_BONE_CANDIDATES 等）
+#    干跑: DRY_RUN = True → Output Log: py "<本目录>/scripts/ue_fix_unfused_bones.py"（只做到 S2 打印计划）
+#    真跑: DRY_RUN = False → 同上（或关编辑器跑 scripts/run_ue_fix_unfused_bones.bat）
 ```
 
 ## 适用范围与注意
