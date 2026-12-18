@@ -1,0 +1,285 @@
+{
+ "time": "2026-12-19 07:51:24",
+ "results": [
+  {
+   "tag": "FbxTransporter",
+   "steps": [
+    {
+     "step": "source_fbx",
+     "ok": true,
+     "fbx": "D:/blender/_weightpaint_work/armor_weights/out/SKM_chest_weights.fbx",
+     "size": 1585708
+    },
+    {
+     "step": "interchange_off",
+     "ok": true,
+     "orig": {
+      "Interchange.FeatureFlags.Import.Enable": true,
+      "Interchange.FeatureFlags.Import.FBX": true
+     },
+     "now": {
+      "Interchange.FeatureFlags.Import.Enable": false,
+      "Interchange.FeatureFlags.Import.FBX": false
+     }
+    },
+    {
+     "step": "attach_import_data",
+     "ok": true,
+     "data_name": "FbxSkeletalMeshImportData_0",
+     "files": [
+      "D:/blender/_weightpaint_work/armor_weights/out/SKM_chest_weights.fbx",
+      "D:/blender/_weightpaint_work/armor_weights/out/SKM_chest_weights.fbx",
+      "D:/blender/_weightpaint_work/armor_weights/out/SKM_chest_weights.fbx"
+     ],
+     "tuned": {
+      "threshold_position": "1.9999999494757503e-05 -> 0.0",
+      "threshold_tangent_normal": "1.9999999494757503e-05 -> 0.0",
+      "threshold_uv": "0.0009765625 -> 0.0",
+      "morph_threshold_position": "0.014999999664723873 -> 0.0",
+      "normal_import_method": "<FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS: 1>"
+     }
+    },
+    {
+     "step": "build_import_ui",
+     "ok": true
+    },
+    {
+     "step": "build_task",
+     "ok": true
+    },
+    {
+     "step": "import_asset_tasks",
+     "ok": true,
+     "imported_object_paths": [
+      "/Game/items/Meshs/服装/铠甲1/胸甲/SKM_胸甲（带材质）.SKM_胸甲（带材质）"
+     ]
+    },
+    {
+     "step": "postcheck",
+     "ok": true,
+     "verts_ok": true,
+     "verts_before": 12973,
+     "verts_after": 12973,
+     "verts_tolerance": 8,
+     "lod_ok": true,
+     "skel_ok": true,
+     "mats_ok": true,
+     "import_data_ok": true,
+     "bones_ok": true,
+     "bone_count": 342,
+     "expect_bone_count": 342,
+     "first_bone": "root",
+     "root_like": [
+      "root"
+     ],
+     "bone_issues": []
+    },
+    {
+     "step": "save",
+     "ok": true,
+     "saved": true
+    },
+    {
+     "step": "clear_skeleton_dirty",
+     "ok": true,
+     "cleared": true
+    }
+   ],
+   "ok": true,
+   "started": "2026-12-19 07:51:22",
+   "asset_path": "/Game/items/Meshs/服装/铠甲1/胸甲/SKM_胸甲（带材质）",
+   "asset_name": "SKM_胸甲（带材质）",
+   "before": {
+    "verts": 12973,
+    "lod_count": 1,
+    "skeleton": "/MetaHumanCharacter/Female/Medium/NormalWeight/Body/metahuman_base_skel.metahuman_base_skel",
+    "materials": [
+     [
+      "胸甲",
+      "/Game/items/Meshs/服装/铠甲1/胸甲/胸甲材质.胸甲材质"
+     ]
+    ],
+    "import_data_class": "FbxSkeletalMeshImportData",
+    "import_data_files": [
+     "D:/blender/_weightpaint_work/armor_weights/out/SKM_chest_weights.fbx",
+     "D:/blender/_weightpaint_work/armor_weights/out/SKM_chest_weights.fbx",
+     "D:/blender/_weightpaint_work/armor_weights/out/SKM_chest_weights.fbx"
+    ],
+    "bone_count": 342,
+    "first_bone": "root_002",
+    "root_like": [
+     "root_002"
+    ],
+    "leaf_bones": []
+   },
+   "after": {
+    "verts": 12973,
+    "lod_count": 1,
+    "skeleton": "/MetaHumanCharacter/Female/Medium/NormalWeight/Body/metahuman_base_skel.metahuman_base_skel",
+    "materials": [
+     [
+      "胸甲",
+      "/Game/items/Meshs/服装/铠甲1/胸甲/胸甲材质.胸甲材质"
+     ]
+    ],
+    "import_data_class": "FbxSkeletalMeshImportData",
+    "import_data_files": [
+     "D:/blender/_weightpaint_work/armor_weights/out/SKM_chest_weights.fbx",
+     "D:/blender/_weightpaint_work/armor_weights/out/SKM_chest_weights.fbx",
+     "D:/blender/_weightpaint_work/armor_weights/out/SKM_chest_weights.fbx"
+    ],
+    "bone_count": 342,
+    "first_bone": "root",
+    "root_like": [
+     "root"
+    ],
+    "leaf_bones": []
+   },
+   "interchange_restored": {
+    "Interchange.FeatureFlags.Import.Enable": true,
+    "Interchange.FeatureFlags.Import.FBX": true
+   },
+   "finished": "2026-12-19 07:51:22"
+  },
+  {
+   "tag": "FbxTransporter",
+   "steps": [
+    {
+     "step": "source_fbx",
+     "ok": true,
+     "fbx": "D:/blender/_weightpaint_work/armor_weights/out/SKM_skirt_weights.fbx",
+     "size": 2777388
+    },
+    {
+     "step": "interchange_off",
+     "ok": true,
+     "orig": {
+      "Interchange.FeatureFlags.Import.Enable": true,
+      "Interchange.FeatureFlags.Import.FBX": true
+     },
+     "now": {
+      "Interchange.FeatureFlags.Import.Enable": false,
+      "Interchange.FeatureFlags.Import.FBX": false
+     }
+    },
+    {
+     "step": "attach_import_data",
+     "ok": true,
+     "data_name": "FbxSkeletalMeshImportData_1",
+     "files": [
+      "D:/blender/_weightpaint_work/armor_weights/out/SKM_skirt_weights.fbx",
+      "D:/blender/_weightpaint_work/armor_weights/out/SKM_skirt_weights.fbx",
+      "D:/blender/_weightpaint_work/armor_weights/out/SKM_skirt_weights.fbx"
+     ],
+     "tuned": {
+      "threshold_position": "1.9999999494757503e-05 -> 0.0",
+      "threshold_tangent_normal": "1.9999999494757503e-05 -> 0.0",
+      "threshold_uv": "0.0009765625 -> 0.0",
+      "morph_threshold_position": "0.014999999664723873 -> 0.0",
+      "normal_import_method": "<FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS: 1>"
+     }
+    },
+    {
+     "step": "build_import_ui",
+     "ok": true
+    },
+    {
+     "step": "build_task",
+     "ok": true
+    },
+    {
+     "step": "import_asset_tasks",
+     "ok": true,
+     "imported_object_paths": [
+      "/Game/items/Meshs/服装/铠甲1/裙甲/SKM_裙甲（带材质）.SKM_裙甲（带材质）"
+     ]
+    },
+    {
+     "step": "postcheck",
+     "ok": true,
+     "verts_ok": true,
+     "verts_before": 29490,
+     "verts_after": 29490,
+     "verts_tolerance": 8,
+     "lod_ok": true,
+     "skel_ok": true,
+     "mats_ok": true,
+     "import_data_ok": true,
+     "bones_ok": true,
+     "bone_count": 342,
+     "expect_bone_count": 342,
+     "first_bone": "root",
+     "root_like": [
+      "root"
+     ],
+     "bone_issues": []
+    },
+    {
+     "step": "save",
+     "ok": true,
+     "saved": true
+    },
+    {
+     "step": "clear_skeleton_dirty",
+     "ok": true,
+     "cleared": true
+    }
+   ],
+   "ok": true,
+   "started": "2026-12-19 07:51:22",
+   "asset_path": "/Game/items/Meshs/服装/铠甲1/裙甲/SKM_裙甲（带材质）",
+   "asset_name": "SKM_裙甲（带材质）",
+   "before": {
+    "verts": 29490,
+    "lod_count": 1,
+    "skeleton": "/MetaHumanCharacter/Female/Medium/NormalWeight/Body/metahuman_base_skel.metahuman_base_skel",
+    "materials": [
+     [
+      "裙甲",
+      "/Game/items/Meshs/服装/铠甲1/裙甲/裙甲材质.裙甲材质"
+     ]
+    ],
+    "import_data_class": "FbxSkeletalMeshImportData",
+    "import_data_files": [
+     "D:/blender/_weightpaint_work/armor_weights/out/SKM_skirt_weights.fbx",
+     "D:/blender/_weightpaint_work/armor_weights/out/SKM_skirt_weights.fbx",
+     "D:/blender/_weightpaint_work/armor_weights/out/SKM_skirt_weights.fbx"
+    ],
+    "bone_count": 342,
+    "first_bone": "root_001",
+    "root_like": [
+     "root_001"
+    ],
+    "leaf_bones": []
+   },
+   "after": {
+    "verts": 29490,
+    "lod_count": 1,
+    "skeleton": "/MetaHumanCharacter/Female/Medium/NormalWeight/Body/metahuman_base_skel.metahuman_base_skel",
+    "materials": [
+     [
+      "裙甲",
+      "/Game/items/Meshs/服装/铠甲1/裙甲/裙甲材质.裙甲材质"
+     ]
+    ],
+    "import_data_class": "FbxSkeletalMeshImportData",
+    "import_data_files": [
+     "D:/blender/_weightpaint_work/armor_weights/out/SKM_skirt_weights.fbx",
+     "D:/blender/_weightpaint_work/armor_weights/out/SKM_skirt_weights.fbx",
+     "D:/blender/_weightpaint_work/armor_weights/out/SKM_skirt_weights.fbx"
+    ],
+    "bone_count": 342,
+    "first_bone": "root",
+    "root_like": [
+     "root"
+    ],
+    "leaf_bones": []
+   },
+   "interchange_restored": {
+    "Interchange.FeatureFlags.Import.Enable": true,
+    "Interchange.FeatureFlags.Import.FBX": true
+   },
+   "finished": "2026-12-19 07:51:24"
+  }
+ ]
+}

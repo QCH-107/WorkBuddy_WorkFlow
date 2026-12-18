@@ -1,0 +1,24 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.0",
+	"FriendlyName": "FBX Transporter (Legacy FBX Pipeline Repair)",
+	"Description": "为骨骼网格体（SkeletalMesh）内容浏览器右键菜单的“骨骼 / Skeleton”子菜单增加“旧FBX管线一键修复”入口：关闭 Interchange 导入开关，用旧 FbxFactory 管线重建 FbxSkeletalMeshImportData 并同步重导 FBX，修复骨架不兼容(root_00x / *_end 等多余骨)与 asset_import_data 被 Interchange 接管的问题。",
+	"Category": "Animation",
+	"CreatedBy": "WorkBuddy FBX_Transporter",
+	"CanContainContent": true,
+	"EnabledByDefault": true,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"Plugins": [
+		{
+			"Name": "PythonScriptPlugin",
+			"Enabled": true
+		},
+		{
+			"Name": "EditorScriptingUtilities",
+			"Enabled": true
+		}
+	]
+}

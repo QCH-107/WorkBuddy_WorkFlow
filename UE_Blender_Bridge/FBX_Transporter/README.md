@@ -11,18 +11,26 @@ FBX_Transporter/
 ├─ docs/
 │  ├─ 01_权重回导_全流程与管线选择.md
 │  ├─ 02_排错_坑与引擎行为.md
-│  └─ 03_验证SOP_逐顶点权重核验.md
+│  ├─ 03_验证SOP_逐顶点权重核验.md
+│  └─ 04_root骨名root_00x与FbxTransporter插件.md   # root_001/root_002 不兼容 + 一键修复插件
 ├─ scripts/
 │  ├─ ue_apply_armor_weights.py            # 主脚本（UE 编辑器内 py 执行）
 │  ├─ ue_export_verify.py                  # 重导后从 UE 导出 FBX 供核验
 │  ├─ verify_ue_export_detail.py           # Blender: 逐顶点权重四档比对
-│  ├─ clean_armor_fbx.py                   # 去 *_end 末端骨重导 FBX
+│  ├─ clean_armor_fbx.py                   # 去 *_end 末端骨 + Armature 改名 root 重导 FBX
+│  ├─ verify_rootfix_fbx.py                # 旧/新清洗 FBX 对比（只允许 Armature 名变化）
 │  ├─ verify_clean_fbx.py                  # 清洗前后骨/网格/权重零差校验
 │  ├─ ue_restore_flags.py                  # 恢复 Interchange 运行时 cvar
 │  └─ run_ue.py / ue_ui.py / clip.py       # 通过 Cmd 框把 py 脚本送进运行中的 UE
+├─ ue_plugin/
+│  └─ FbxTransporter/                      # UE 编辑器插件（纯 Python，免编译）：右键 SKM → 骨骼 → 旧FBX管线一键修复
+│     ├─ FbxTransporter.uplugin
+│     ├─ README.md
+│     └─ Content/Python/{init_unreal.py, fbx_transporter.py}
 └─ references/
    ├─ 案例记录_三套铠甲权重回导_20261218.md
-   └─ evidence_20261218/                   # apply_report_all / verify_detail_* / verify_clean_report
+   ├─ evidence_20261218/                   # apply_report_all / verify_detail_* / verify_clean_report
+   └─ evidence_20261219/                   # root 骨修复 + 插件实测：verify_rootfix / plugin_repair_test / last_report
 ```
 
 ## 一句话原理

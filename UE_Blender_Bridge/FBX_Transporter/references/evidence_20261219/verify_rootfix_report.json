@@ -1,0 +1,68 @@
+{
+ "chest": {
+  "old_arm": "root.002",
+  "new_arm": "root",
+  "new_arm_data": "root",
+  "mesh_name_equal": true,
+  "bone_count": [
+   341,
+   341
+  ],
+  "bones_equal": true,
+  "verts_equal": true,
+  "n_verts": [
+   12971,
+   12971
+  ],
+  "polys": [
+   10747,
+   10747
+  ],
+  "mat_slots_equal": true,
+  "ok": true
+ },
+ "skirt": {
+  "old_arm": "root.001",
+  "new_arm": "root",
+  "new_arm_data": "root",
+  "mesh_name_equal": true,
+  "bone_count": [
+   341,
+   341
+  ],
+  "bones_equal": true,
+  "verts_equal": true,
+  "n_verts": [
+   29490,
+   29490
+  ],
+  "polys": [
+   21828,
+   21828
+  ],
+  "mat_slots_equal": true,
+  "ok": true
+ },
+ "boots": {
+  "old_arm": "root",
+  "new_arm": "root",
+  "new_arm_data": "root",
+  "mesh_name_equal": true,
+  "bone_count": [
+   341,
+   341
+  ],
+  "bones_equal": true,
+  "verts_equal": true,
+  "n_verts": [
+   19769,
+   19769
+  ],
+  "polys": [
+   9431,
+   9431
+  ],
+  "mat_slots_equal": true,
+  "ok": true
+ }
+}

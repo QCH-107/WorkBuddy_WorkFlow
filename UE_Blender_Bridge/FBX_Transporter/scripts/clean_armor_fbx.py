@@ -54,6 +54,18 @@ for src, dst in pairs:
     assert real_after == real_before, "bone list changed unexpectedly"
     assert not any(n.endswith('_end') for n in real_after)
 
+    # Rename the armature object/data to exactly "root" (the root bone name of metahuman_base_skel).
+    # Blender names armature objects after the imported FBX root node; when the FBX was imported into a
+    # scene that already had "root", Blender renames it to "root.001"/"root.002". Exporting that name makes
+    # UE's FBX importer create a root bone "root_001"/"root_002" instead of "root", which breaks skeleton
+    # compatibility ("metahuman_base_skel is missing bones ... root_002" / AssetCheck incompatible skeleton).
+    old_arm_name = arm.name
+    root_name = "root"
+    if old_arm_name != root_name or arm.data.name != root_name:
+        arm.name = root_name
+        arm.data.name = root_name
+        print(f"[clean] armature renamed: {old_arm_name!r} -> {arm.name!r} (data={arm.data.name!r})")
+
     # Select only armature + mesh for export
     for o in bpy.context.view_layer.objects:
         o.select_set(False)

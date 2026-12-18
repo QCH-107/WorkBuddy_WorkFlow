@@ -1,6 +1,6 @@
 ---
 name: fbx-transporter
-description: 把 Blender 里改过权重、再导出的服装/铠甲骨骼网格 FBX，自动回导覆盖 UE 5.x 既有 SKM 资产的权重数据（MetaHuman 骨架）。适用于：用户说"我在 Blender 改完权重导出 FBX 了，帮我导回 UE 覆盖原 SKM"；Reimport 报 LogInterchangeEngine「使用所选的管线选项，提供的源数据中没有要导入的内容」；导入走 Interchange 后 ImportData 被换成 InterchangeAssetImportData 而几何/权重没变；想自动化「Skinning and Weights Only」却只能手工点对话框；旧 FBX 重导报「骨骼合并失败 / 未能合并骨骼 / 不兼容的骨架」；AssetExportTask 导出 FBX 为 0 字节；需要逐顶点证明 UE 里的权重=用户编辑版。含：关 Interchange 开关 + 注入 FbxSkeletalMeshImportData/FbxImportUI 走 UFbxFactory 旧管线的全套 UE Python 脚本、FBX 去 *_end 末端骨清洗、Export→Blender KDTree 逐顶点权重核验。
+description: 把 Blender 里改过权重、再导出的服装/铠甲骨骼网格 FBX，自动回导覆盖 UE 5.x 既有 SKM 资产的权重数据（MetaHuman 骨架）。适用于：用户说"我在 Blender 改完权重导出 FBX 了，帮我导回 UE 覆盖原 SKM"；Reimport 报 LogInterchangeEngine「使用所选的管线选项，提供的源数据中没有要导入的内容」；导入走 Interchange 后 ImportData 被换成 InterchangeAssetImportData 而几何/权重没变；想自动化「Skinning and Weights Only」却只能手工点对话框；旧 FBX 重导报「骨骼合并失败 / 未能合并骨骼 / 不兼容的骨架」；打开/保存 SKM 报 LoadErrors「missing bones … root_002 / Please save the Skeleton」或 AssetCheck「不兼容的骨架」（源 FBX 的 Armature 对象名被 Blender 改成 root.001/root.002，UE 生成 root_001/root_002 根骨）；需要把旧 FBX 管线修复做成一键菜单插件（ue_plugin/FbxTransporter）；AssetExportTask 导出 FBX 为 0 字节；需要逐顶点证明 UE 里的权重=用户编辑版。含：关 Interchange 开关 + 注入 FbxSkeletalMeshImportData/FbxImportUI 走 UFbxFactory 旧管线的全套 UE Python 脚本、FBX 去 *_end 末端骨清洗、Export→Blender KDTree 逐顶点权重核验。
 ---
 
 # FBX_Transporter — Blender 改权重后回导 UE 原 SKM 覆盖权重
@@ -20,6 +20,10 @@ description: 把 Blender 里改过权重、再导出的服装/铠甲骨骼网格
 先看资产 asset_import_data 是什么类型、顶点数/Skeleton/LOD 是否正常（ue_probe 或 apply 脚本 precheck）
 ├─ FBX 里骨骼数 > 目标骨架骨数（含 *_end 或空节点骨）
 │     → 先用 scripts/clean_armor_fbx.py 去末端骨，verify_clean_fbx.py 验证零差，再往下
+├─ 保存 SKM 报 AssetCheck「不兼容的骨架」/ 日志 missing bones root_002 / 合并骨骼失败
+│     → 查 SKM 首骨（SkeletonModifier.get_all_bone_names()[0]）：是 root_001/root_002 而骨架是 root
+│       → 源 FBX 的 Armature 对象名带 .00x；先 clean_armor_fbx.py（已内置改名为 root）重导 FBX
+│       → 再在 UE 右键该 SKM → 骨骼 → 「旧FBX管线一键修复」（ue_plugin/FbxTransporter，见 docs/04）
 ├─ 只是想在 UE 里做一次"只换权重不动几何"的手工重导（顶点数 1:1 敏感）
 │     → 关 Interchange 后右键 Reimport With New File → Content Type = Skinning and Weights Only
 │       （自动化做不到这个选项，原因见 docs/01 §3；脚本走的是旧管线"整只重导"）
@@ -46,6 +50,8 @@ description: 把 Blender 里改过权重、再导出的服装/铠甲骨骼网格
 - **导入数据对象必须挂在 mesh 下**：`unreal.new_object(unreal.FbxSkeletalMeshImportData, outer=mesh)`；直接 `unreal.FbxSkeletalMeshImportData()` 的 outer 是 Transient 包，不能随资产保存。
 - `postcheck` 必须检查 `asset_import_data` 类变成 `FbxSkeletalMeshImportData`；只查顶点/LOD/骨骼/材质会放过"ImportData 被换掉但网格没动"的假成功。
 - 自动化重导内容类型恒为 `FBXICT_ALL`：`LastImportContentType` 不是 Python 可见属性（`set_editor_property("last_import_content_type", …)` 报 Failed to find property），`UFbxFactory::FactoryCreateFile` 调 `Reimport` 时 `SourceFileIndex=INDEX_NONE`，旧重导代码于是取 `LastImportContentType`（默认 All）。`Skinning and Weights Only` 只能手工 GUI 选。
+- **回导后必须核对 SKM 的首骨名 == `root`**（不能只看骨数 342 / 顶点数 / 权重）：Blender 导出的 FBX 若 Armature 对象名是 `root.001`/`root.002`，UE 旧 FBX 导入器会生成 `root_001`/`root_002` 根骨 → 与 `metahuman_base_skel` 不兼容，保存 SKM 报 AssetCheck「不兼容的骨架」、打开报 `missing bones … root_002 / Please save the Skeleton!`。`clean_armor_fbx.py` 已强制 `arm.name = arm.data.name = "root"`（docs/04）。
+- 看到「骨骼合并失败…是否要从此网格体重新生成骨骼？」弹窗一律点 **否**（重建骨骼会让该骨架所有动画失效）；看到「Please save the Skeleton!」不要保存骨架；共享骨架脏标记用 `set_dirty_flag(skel, False)` 清掉。
 - **别把零阈值当普适**：胸甲/裙甲 `threshold_* = 0` 时顶点数才贴近原值（12973/29490）；鞋裤 `ImportNormals` 无论阈值都会把硬边拆成 20273。改完先看 `verts_after`，`verts_tolerance` 按资产给。
 - `AssetExportTask` 导出 FBX：**`write_empty_files` 必须 False**（FBX 导出器绕开 `FBufferArchive` 直写文件，Buffer 为空时 True 会用 0 字节覆盖成品）；`replace_existing` 属性不存在，设置会抛异常。
 - 核验比权重时**必须先归一化 / 截 top-12 再比**：用户 FBX 每顶点权重和常不等于 1（本例平均偏差 0.017~0.068），UE `ProcessImportMeshInfluences` 会归一化并截到 **12** 影响（不是 8）；直接 raw 比会看到 0.9+ 的假差。
@@ -64,5 +70,9 @@ description: 把 Blender 里改过权重、再导出的服装/铠甲骨骼网格
 | `scripts/clean_armor_fbx.py` + `verify_clean_fbx.py` | 去 `*_end` 末端骨重导 FBX 并验证骨/网格/权重零差 |
 | `scripts/ue_restore_flags.py` | 兜底把 Interchange 两个 cvar 恢复为开 |
 | `scripts/run_ue.py` + `ue_ui.py` + `clip.py` | ctypes 驱动运行中的 UE 编辑器：置前、点视口、`~` 聚焦 Cmd 框、剪贴板粘贴 `py "…"` 回车（`UE_HWND`/`UE_VIEWPORT` 可用环境变量覆盖） |
+| `docs/04_root骨名root_00x与FbxTransporter插件.md` | 根骨 `root_001/root_002` 不兼容（LoadErrors missing bones / AssetCheck 不兼容骨架 / 合并骨骼失败）根因与修复；FbxTransporter 插件设计、菜单挂载方式、实测数据 |
+| `ue_plugin/FbxTransporter/` | **UE 编辑器插件（纯 Python 内容插件，免编译）**：右键 SkeletalMesh → 骨骼 → 旧FBX管线一键修复。`Content/Python/fbx_transporter.py`（repair_asset/repair_assets/register_menu/repair_from_menu）、`init_unreal.py`（启动自动注册）、`FbxTransporter.uplugin`、`README.md` |
+| `scripts/verify_rootfix_fbx.py` | Blender 侧对比旧/新清洗 FBX：只允许 Armature 名变化，骨/顶点/权重/面/材质零差 |
 | `references/案例记录_三套铠甲权重回导_20261218.md` | 2026-12-18 MetaHumanFactory 铠甲1（胸甲/裙甲/鞋裤）完整案例与数据 |
 | `references/evidence_20261218/` | 该案例的 `apply_report_all.json`、`verify_detail_*.json`、`verify_clean_report.json` |
+| `references/evidence_20261219/` | root 骨修复与插件实测证据：`verify_rootfix_report.json`、`plugin_repair_test.json`、`last_report.json`、`menu_reg_test.json` |
