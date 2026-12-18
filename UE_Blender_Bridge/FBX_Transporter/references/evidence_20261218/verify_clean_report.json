@@ -1,0 +1,134 @@
+{
+ "SKM_chest_weights.fbx": {
+  "orig_bones": 564,
+  "clean_bones": 341,
+  "clean_ends": 0,
+  "bone_order_equal": true,
+  "parents_equal": true,
+  "max_bone_head_delta_m": 5.1244411436411e-07,
+  "arm_scale": [
+   [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ]
+  ],
+  "nv": [
+   12971,
+   12971
+  ],
+  "np": [
+   10747,
+   10747
+  ],
+  "tris": [
+   10747,
+   10747
+  ],
+  "polys_equal": true,
+  "max_vert_delta_m": 2.03224743857769e-07,
+  "vg_names_equal": true,
+  "max_weight_delta": 0.0,
+  "verts_weight_keyset_diff": 0,
+  "uv_equal": true,
+  "mats_equal": true,
+  "infl_max": 12,
+  "verts_gt8": 983,
+  "verts_gt12": 0,
+  "worst_lost_norm_weight_gt12": 0.0,
+  "mean_lost_norm_weight_gt12": 0.0
+ },
+ "SKM_skirt_weights.fbx": {
+  "orig_bones": 564,
+  "clean_bones": 341,
+  "clean_ends": 0,
+  "bone_order_equal": true,
+  "parents_equal": true,
+  "max_bone_head_delta_m": 5.1244411436411e-07,
+  "arm_scale": [
+   [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ]
+  ],
+  "nv": [
+   29490,
+   29490
+  ],
+  "np": [
+   21828,
+   21828
+  ],
+  "tris": [
+   21828,
+   21828
+  ],
+  "polys_equal": true,
+  "max_vert_delta_m": 1.3081021507143556e-07,
+  "vg_names_equal": true,
+  "max_weight_delta": 0.0,
+  "verts_weight_keyset_diff": 0,
+  "uv_equal": true,
+  "mats_equal": true,
+  "infl_max": 14,
+  "verts_gt8": 7996,
+  "verts_gt12": 505,
+  "worst_lost_norm_weight_gt12": 0.04138348492428069,
+  "mean_lost_norm_weight_gt12": 0.0021466258737895707
+ },
+ "SKM_boots_weights.fbx": {
+  "orig_bones": 564,
+  "clean_bones": 341,
+  "clean_ends": 0,
+  "bone_order_equal": true,
+  "parents_equal": true,
+  "max_bone_head_delta_m": 5.1244411436411e-07,
+  "arm_scale": [
+   [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ]
+  ],
+  "nv": [
+   19769,
+   19769
+  ],
+  "np": [
+   9431,
+   9431
+  ],
+  "tris": [
+   9431,
+   9431
+  ],
+  "polys_equal": true,
+  "max_vert_delta_m": 1.3081021507143556e-07,
+  "vg_names_equal": true,
+  "max_weight_delta": 0.0,
+  "verts_weight_keyset_diff": 0,
+  "uv_equal": true,
+  "mats_equal": true,
+  "infl_max": 12,
+  "verts_gt8": 1918,
+  "verts_gt12": 0,
+  "worst_lost_norm_weight_gt12": 0.0,
+  "mean_lost_norm_weight_gt12": 0.0
+ }
+}

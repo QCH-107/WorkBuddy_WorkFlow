@@ -1,0 +1,112 @@
+{
+ "boots": {
+  "tag": "boots",
+  "cfg": {
+   "asset_path": "/Game/items/Meshs/服装/铠甲1/鞋裤/SKM_鞋裤（带材质）",
+   "dest_path": "/Game/items/Meshs/服装/铠甲1/鞋裤",
+   "dest_name": "SKM_鞋裤（带材质）",
+   "fbx": "D:/blender/_weightpaint_work/armor_weights/out/SKM_boots_weights.fbx",
+   "expect_verts": 19769,
+   "zero_thresholds": false,
+   "verts_tolerance": 600
+  },
+  "steps": [
+   {
+    "step": "precheck",
+    "ok": true,
+    "verts": 20273,
+    "expect_verts": 19769,
+    "lod_count": 1,
+    "in_sync": false
+   },
+   {
+    "step": "attach_import_data",
+    "ok": true,
+    "data_name": "FbxSkeletalMeshImportData_2",
+    "outer": "SKM_鞋裤（带材质）",
+    "files": [
+     "D:/blender/_weightpaint_work/armor_weights/out/SKM_boots_weights.fbx",
+     "D:/blender/_weightpaint_work/armor_weights/out/SKM_boots_weights.fbx",
+     "D:/blender/_weightpaint_work/armor_weights/out/SKM_boots_weights.fbx"
+    ],
+    "content_type": "<FBXImportContentType.FBXICT_ALL: 0>",
+    "tuned": {
+     "threshold_position": "1.9999999494757503e-05",
+     "threshold_tangent_normal": "1.9999999494757503e-05",
+     "threshold_uv": "0.0009765625",
+     "morph_threshold_position": "0.014999999664723873",
+     "normal_import_method": "<FBXNormalImportMethod.FBXNIM_IMPORT_NORMALS: 1>"
+    }
+   },
+   {
+    "step": "build_import_ui",
+    "ok": true
+   },
+   {
+    "step": "build_task",
+    "ok": true
+   },
+   {
+    "step": "import_asset_tasks",
+    "ok": true,
+    "imported_object_paths": [
+     "/Game/items/Meshs/服装/铠甲1/鞋裤/SKM_鞋裤（带材质）.SKM_鞋裤（带材质）"
+    ]
+   },
+   {
+    "step": "postcheck",
+    "ok": true,
+    "verts_ok": true,
+    "verts_after": 20273,
+    "verts_expect": 19769,
+    "lod_ok": true,
+    "skel_ok": true,
+    "mats_ok": true,
+    "import_data_ok": true
+   },
+   {
+    "step": "save",
+    "ok": true,
+    "saved": true
+   }
+  ],
+  "before": {
+   "object": "<Object '/Game/items/Meshs/服装/铠甲1/鞋裤/SKM_鞋裤（带材质）.SKM_鞋裤（带材质）' (0x00000237C9645000) Class 'SkeletalMesh'>",
+   "num_verts_lod0": 20273,
+   "lod_count": 1,
+   "skeleton": "/MetaHumanCharacter/Female/Medium/NormalWeight/Body/metahuman_base_skel.metahuman_base_skel",
+   "materials": [
+    [
+     "材质",
+     "鞋裤材质",
+     "/Game/items/Meshs/服装/铠甲1/鞋裤/鞋裤材质.鞋裤材质"
+    ]
+   ],
+   "import_data_class": "FbxSkeletalMeshImportData",
+   "import_data_files": [
+    "D:/blender/_weightpaint_work/armor_weights/out/SKM_boots_weights.fbx",
+    "D:/blender/_weightpaint_work/armor_weights/out/SKM_boots_weights.fbx",
+    "D:/blender/_weightpaint_work/armor_weights/out/SKM_boots_weights.fbx"
+   ]
+  },
+  "after": {
+   "object": "<Object '/Game/items/Meshs/服装/铠甲1/鞋裤/SKM_鞋裤（带材质）.SKM_鞋裤（带材质）' (0x00000237C9645000) Class 'SkeletalMesh'>",
+   "num_verts_lod0": 20273,
+   "lod_count": 1,
+   "skeleton": "/MetaHumanCharacter/Female/Medium/NormalWeight/Body/metahuman_base_skel.metahuman_base_skel",
+   "materials": [
+    [
+     "材质",
+     "鞋裤材质",
+     "/Game/items/Meshs/服装/铠甲1/鞋裤/鞋裤材质.鞋裤材质"
+    ]
+   ],
+   "import_data_class": "FbxSkeletalMeshImportData",
+   "import_data_files": [
+    "D:/blender/_weightpaint_work/armor_weights/out/SKM_boots_weights.fbx",
+    "D:/blender/_weightpaint_work/armor_weights/out/SKM_boots_weights.fbx",
+    "D:/blender/_weightpaint_work/armor_weights/out/SKM_boots_weights.fbx"
+   ]
+  }
+ }
+}
